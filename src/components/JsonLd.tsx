@@ -213,7 +213,9 @@ export function generateArticleSchema(article: {
   id?: string;
 }) {
   const articleUrl = `${BASE_URL}/berita/${article.slug || article.id}`;
-  const imageUrl = article.featured_image_url || `${BASE_URL}/images/wisata/air_panas.png`;
+  const imageUrl =
+    article.featured_image_url ||
+    'https://br-purple-glade-axvd3fli.storage.c-4.us-east-2.aws.neon.tech/mantikole-media/wisata/air-panas-mantikole.jpg';
 
   return {
     '@context': 'https://schema.org',

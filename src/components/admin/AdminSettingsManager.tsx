@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Save, CheckCircle, AlertCircle, MapPin, Sliders, Users } from 'lucide-react';
 import { fetchApi } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
 
 export default function AdminSettingsManager() {
+  const toast = useToast();
   const [settings, setSettings] = useState({
     hero_title: '',
     hero_subtitle: '',
@@ -52,10 +54,14 @@ export default function AdminSettingsManager() {
       });
 
       if (res.success) {
-        setMsg({ type: 'success', text: 'Pengaturan website dan statistik desa berhasil disimpan secara permanen.' });
+        const successText = 'Pengaturan website dan statistik desa berhasil disimpan secara permanen.';
+        setMsg({ type: 'success', text: successText });
+        toast.success(successText);
       }
     } catch (err: any) {
-      setMsg({ type: 'error', text: err.message || 'Gagal menyimpan pengaturan website.' });
+      const errorText = err.message || 'Gagal menyimpan pengaturan website.';
+      setMsg({ type: 'error', text: errorText });
+      toast.error(errorText);
     } finally {
       setSaving(false);
     }

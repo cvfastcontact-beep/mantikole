@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: `${siteUrl}/images/wisata/air_panas.png`,
+        url: 'https://br-purple-glade-axvd3fli.storage.c-4.us-east-2.aws.neon.tech/mantikole-media/wisata/air-panas-mantikole.jpg',
         width: 1200,
         height: 630,
         alt: 'Pemandian Air Panas Alami Desa Mantikole, Kabupaten Sigi',
@@ -83,7 +83,7 @@ export const metadata: Metadata = {
     title: 'Website Resmi Desa Mantikole - Wisata Air Panas & Pelayanan Digital',
     description:
       'Portal resmi Pemerintah Desa Mantikole, Kecamatan Dolo Barat, Kabupaten Sigi, Sulawesi Tengah. Destinasi wisata air panas alami & layanan surat mandiri.',
-    images: [`${siteUrl}/images/wisata/air_panas.png`],
+    images: ['https://br-purple-glade-axvd3fli.storage.c-4.us-east-2.aws.neon.tech/mantikole-media/wisata/air-panas-mantikole.jpg'],
   },
   icons: {
     icon: [

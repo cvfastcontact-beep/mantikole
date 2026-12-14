@@ -88,7 +88,7 @@ export const DesktopSidebar = ({
 
   return (
     <div
-      className="hidden md:block shrink-0 relative"
+      className="hidden md:block shrink-0 relative print:hidden"
       style={{ width: currentWidth, transition: 'width 0.2s ease' }}
     >
       <motion.div
@@ -118,7 +118,7 @@ export const MobileSidebar = ({
   return (
     <div
       className={cn(
-        'sticky top-0 z-40 h-14 px-4 py-3 flex flex-row md:hidden items-center justify-between bg-white text-slate-900 w-full border-b border-slate-200/80 shadow-xs shrink-0',
+        'sticky top-0 z-40 h-14 px-4 py-3 flex flex-row md:hidden items-center justify-between bg-white text-slate-900 w-full border-b border-slate-200/80 shadow-xs shrink-0 print:hidden',
         className
       )}
       {...props}
@@ -170,11 +170,19 @@ export const SidebarLink = ({
   onClick?: () => void;
   props?: LinkProps;
 }) => {
-  const { open, animate } = useSidebar();
+  const { open, setOpen, animate } = useSidebar();
   return (
     <Link
       href={link.href}
-      onClick={onClick}
+      onClick={(e) => {
+        if (link.href === '#') {
+          e.preventDefault();
+        }
+        onClick?.();
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+          setOpen(false);
+        }
+      }}
       className={cn(
         'flex items-center justify-start gap-3 group/sidebar py-2.5 px-2.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-slate-700 hover:text-slate-950',
         className

@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import { X, Printer, CheckCircle, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Printer, ShieldCheck } from 'lucide-react';
+import { fetchApi } from '../../lib/api';
 
 interface LetterPrintModalProps {
   letter: any;
@@ -9,13 +10,32 @@ interface LetterPrintModalProps {
 }
 
 export default function AdminLetterPrintModal({ letter, onClose }: LetterPrintModalProps) {
+  const [villageHeadName, setVillageHeadName] = useState<string>('Kepala Desa Mantikole');
+
+  useEffect(() => {
+    async function loadVillageHead() {
+      try {
+        const res = await fetchApi<{ success: boolean; data: any[] }>('/staff');
+        if (res.success && Array.isArray(res.data)) {
+          const kades = res.data.find((s) => s.role?.toLowerCase().includes('kepala desa'));
+          if (kades?.name) {
+            setVillageHeadName(kades.name);
+          }
+        }
+      } catch {
+        // Keep generic title fallback
+      }
+    }
+    loadVillageHead();
+  }, []);
+
   if (!letter) return null;
 
   const handlePrint = () => {
     window.print();
   };
 
-  const getLetterTitle = (code: string) => {
+  const getLetterTitle = (code: string, name?: string) => {
     switch (code) {
       case 'SKU':
         return 'SURAT KETERANGAN USAHA (SKU)';
@@ -24,14 +44,13 @@ export default function AdminLetterPrintModal({ letter, onClose }: LetterPrintMo
       case 'SKTM':
         return 'SURAT KETERANGAN TIDAK MAMPU (SKTM)';
       default:
-        return `SURAT KETERANGAN RESMI (${code})`;
+        return name ? `${name.toUpperCase()} (${code})` : `SURAT KETERANGAN RESMI (${code})`;
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden border border-neutral-200 my-8">
-        
+    <div className="letter-print-overlay fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="letter-print-card bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden border border-neutral-200 my-8">
         {/* Modal Top Bar (Hidden on Print) */}
         <div className="p-4 bg-neutral-900 text-white flex items-center justify-between print:hidden">
           <div className="flex items-center space-x-2">
@@ -58,8 +77,7 @@ export default function AdminLetterPrintModal({ letter, onClose }: LetterPrintMo
         </div>
 
         {/* Printable Official Village Letter Sheet */}
-        <div className="p-8 sm:p-12 text-neutral-900 font-serif leading-relaxed bg-white space-y-6">
-          
+        <div className="letter-print-sheet p-8 sm:p-12 text-neutral-900 font-serif leading-relaxed bg-white space-y-6">
           {/* Kop Surat Resmi */}
           <div className="text-center border-b-4 border-double border-neutral-900 pb-4 space-y-1">
             <h3 className="font-bold text-sm tracking-widest uppercase">
@@ -79,7 +97,7 @@ export default function AdminLetterPrintModal({ letter, onClose }: LetterPrintMo
           {/* Judul & Nomor Surat */}
           <div className="text-center space-y-1 py-2">
             <h2 className="font-bold text-base sm:text-lg underline underline-offset-4 uppercase">
-              {getLetterTitle(letter.letter_type_code)}
+              {getLetterTitle(letter.letter_type_code, letter.letter_type_name)}
             </h2>
             <p className="text-xs font-sans font-semibold text-neutral-700">
               Nomor: 470 / {letter.ticket_number} / MNT / {new Date(letter.created_at).getFullYear()}
@@ -141,18 +159,16 @@ export default function AdminLetterPrintModal({ letter, onClose }: LetterPrintMo
               </p>
               <div className="h-16 flex items-center justify-center">
                 <span className="text-[11px] font-serif text-neutral-400 italic">
-                  [Tanda Tangan & Cap Digital]
+                  [Tanda Tangan &amp; Cap Resmi]
                 </span>
               </div>
               <p className="text-xs font-bold underline text-neutral-900">
-                Drs. H. Moh. Rizal
+                {villageHeadName}
               </p>
-              <p className="text-[10px] text-neutral-600">NIP. 19740512 200212 1 003</p>
+              <p className="text-[10px] text-neutral-600">Pemerintah Desa Mantikole</p>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );

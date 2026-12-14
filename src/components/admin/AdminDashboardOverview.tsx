@@ -46,7 +46,7 @@ export default function AdminDashboardOverview({
             <Newspaper size={16} className="text-emerald-700" />
           </div>
           <div className="text-3xl font-extrabold text-neutral-900">
-            {articles.length || stats?.total_articles || 3}
+            {stats?.total_articles ?? articles.length}
           </div>
           <span className="text-xs text-neutral-500 font-medium block">Terindeks Publik & SEO</span>
         </div>
@@ -59,7 +59,7 @@ export default function AdminDashboardOverview({
             <TrendingUp size={16} className="text-neutral-900" />
           </div>
           <div className="text-3xl font-extrabold text-neutral-900">
-            {completedCount || stats?.approved_letters || 1}
+            {stats?.approved_letters ?? completedCount}
           </div>
           <span className="text-xs text-emerald-700 font-bold block">Siap Dicetak / Diambil</span>
         </div>
@@ -79,12 +79,12 @@ export default function AdminDashboardOverview({
       {/* Visual Analytics Graphs */}
       <AdminAnalyticsCharts
         stats={{
-          total_articles: articles.length,
-          pending_letters: pendingCount,
-          approved_letters: completedCount,
-          total_highlights: stats?.total_highlights || 4,
-          total_website_views: stats?.total_website_views || 580,
-          today_ai_queries: stats?.today_ai_queries || 48,
+          total_articles: stats?.total_articles ?? articles.length,
+          pending_letters: stats?.pending_letters ?? pendingCount,
+          approved_letters: stats?.approved_letters ?? completedCount,
+          total_highlights: stats?.total_highlights ?? 0,
+          total_website_views: stats?.total_website_views ?? 0,
+          today_ai_queries: stats?.today_ai_queries ?? 0,
           weekly_letter_trends: stats?.weekly_letter_trends,
         }}
       />

@@ -27,9 +27,14 @@ export default function AiHeroView({
       <div className="relative z-30 px-5 pt-4 pb-2 flex items-center justify-between">
         <div className="flex items-center space-x-3 text-xs">
           <span className="font-semibold text-white tracking-wide">Chat</span>
-          <span className="text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer text-xs">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => handleSendMessage('Layanan apa saja yang tersedia di Desa Mantikole?')}
+            className="text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer text-xs disabled:opacity-40"
+          >
             Layanan
-          </span>
+          </button>
         </div>
 
         <button

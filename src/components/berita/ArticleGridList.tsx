@@ -91,7 +91,7 @@ export default function ArticleGridList({
                 </span>
                 <span className="flex items-center space-x-1">
                   <Eye size={12} />
-                  <span>{art.views_count || 120} Pembaca</span>
+                  <span>{art.views_count ?? 0} Pembaca</span>
                 </span>
               </div>
             </div>

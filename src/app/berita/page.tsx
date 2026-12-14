@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { fetchApi } from '../../lib/api';
 import BlurFade from '../../components/ui/blur-fade';
@@ -9,9 +10,12 @@ import ArticleFilterBar from '../../components/berita/ArticleFilterBar';
 import ArticleGridList from '../../components/berita/ArticleGridList';
 import JsonLd, { generateBreadcrumbSchema } from '../../components/JsonLd';
 
-export default function ArticlesPage() {
+function ArticlesContent() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [articles, setArticles] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [loading, setLoading] = useState(true);
   const [activeArticle, setActiveArticle] = useState<any | null>(null);
@@ -19,10 +23,14 @@ export default function ArticlesPage() {
   const categories = ['ALL', 'Berita', 'Pengumuman', 'Edukasi', 'Pembangunan'];
 
   useEffect(() => {
+    setSearchQuery(initialSearch);
+  }, [initialSearch]);
+
+  useEffect(() => {
     async function loadArticles() {
       try {
-        const res = await fetchApi<{ success: boolean; data: any[] }>('/articles');
-        if (res.success && res.data && res.data.length > 0) {
+        const res = await fetchApi<{ success: boolean; data: any[] }>('/articles?limit=100');
+        if (res.success && Array.isArray(res.data)) {
           setArticles(res.data);
         }
       } catch (err) {
@@ -34,12 +42,23 @@ export default function ArticlesPage() {
     loadArticles();
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => {
+      if (window.location.pathname === '/berita') {
+        setActiveArticle(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const q = searchQuery.toLowerCase();
   const filteredArticles = articles.filter((art) => {
     const matchesCategory = selectedCategory === 'ALL' || art.category === selectedCategory;
     const matchesSearch =
-      art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.content.toLowerCase().includes(searchQuery.toLowerCase());
+      art.title?.toLowerCase().includes(q) ||
+      art.summary?.toLowerCase().includes(q) ||
+      art.content?.toLowerCase().includes(q);
     return matchesCategory && matchesSearch;
   });
 
@@ -48,6 +67,21 @@ export default function ArticlesPage() {
     if (typeof window !== 'undefined') {
       window.history.pushState(null, '', `/berita/${art.id}`);
     }
+
+    // Increment article views in background and sync updated count
+    fetchApi<{ success: boolean; data: any }>(`/articles/${art.id}`)
+      .then((res) => {
+        if (res.success && res.data) {
+          const updatedCount = Number(res.data.views_count ?? art.views_count ?? 0) + 1;
+          setArticles((prev) =>
+            prev.map((item) => (item.id === art.id ? { ...item, views_count: updatedCount } : item))
+          );
+          setActiveArticle((prev: any) =>
+            prev && prev.id === art.id ? { ...prev, views_count: updatedCount } : prev
+          );
+        }
+      })
+      .catch(() => null);
   };
 
   const handleCloseArticle = () => {
@@ -81,7 +115,7 @@ export default function ArticlesPage() {
                 PUBLIKASI INFORMASI RESMI DESA
               </span>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 tracking-tight uppercase">
-                Warta & Berita Mantikole
+                Warta &amp; Berita Mantikole
               </h1>
               <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed font-normal">
                 Klik pada kartu warta untuk membuka artikel secara langsung dengan transisi morphing ke halaman baca.
@@ -106,5 +140,13 @@ export default function ArticlesPage() {
         )}
       </AnimatePresence>
     </BlurFade>
+  );
+}
+
+export default function ArticlesPage() {
+  return (
+    <Suspense fallback={<div className="pt-32 p-12 text-center text-xs font-semibold text-slate-400">Memuat warta desa...</div>}>
+      <ArticlesContent />
+    </Suspense>
   );
 }

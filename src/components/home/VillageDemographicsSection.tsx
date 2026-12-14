@@ -15,20 +15,21 @@ interface VillageDemographicsProps {
 }
 
 export default function VillageDemographicsSection({ settings }: VillageDemographicsProps) {
+  const hamletsCount = settings.total_hamlets ?? 3;
   const stats = [
     {
       label: 'Jumlah Penduduk',
-      value: (settings.total_population || 2145).toLocaleString('id-ID'),
+      value: (settings.total_population ?? 2145).toLocaleString('id-ID'),
       unit: 'Jiwa',
       icon: Users,
       desc: 'Terdata di Dinas Kependudukan & Catatan Sipil',
     },
     {
       label: 'Kepala Keluarga',
-      value: (settings.total_families || 582).toLocaleString('id-ID'),
+      value: (settings.total_families ?? 582).toLocaleString('id-ID'),
       unit: 'KK',
       icon: Home,
-      desc: 'Tersebar di 3 Wilayah Dusun Mantikole',
+      desc: `Tersebar di ${hamletsCount} Wilayah Dusun Mantikole`,
     },
     {
       label: 'Luas Wilayah',
@@ -39,21 +40,21 @@ export default function VillageDemographicsSection({ settings }: VillageDemograp
     },
     {
       label: 'Wilayah Dusun',
-      value: settings.total_hamlets || 3,
+      value: hamletsCount,
       unit: 'Dusun',
       icon: Trees,
-      desc: 'Dusun I, Dusun II, dan Dusun III',
+      desc: 'Pembagian wilayah administratif desa',
     },
     {
       label: 'Hasil Panen Kakao',
-      value: `±${settings.cacao_production_tons || 120}`,
+      value: `±${settings.cacao_production_tons ?? 120}`,
       unit: 'Ton/Tahun',
       icon: Sparkles,
       desc: 'Komoditas biji cokelat fermentasi unggulan',
     },
     {
       label: 'Wisatawan Air Panas',
-      value: `±${(settings.hotsprings_visitors_monthly || 1850).toLocaleString('id-ID')}`,
+      value: `±${(settings.hotsprings_visitors_monthly ?? 1850).toLocaleString('id-ID')}`,
       unit: 'Org/Bulan',
       icon: Droplets,
       desc: 'Kunjungan destinasi air panas alami belerang',

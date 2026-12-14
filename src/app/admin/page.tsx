@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import {
   FileText,
@@ -13,7 +13,7 @@ import {
   HelpCircle,
   Sliders,
 } from 'lucide-react';
-import { fetchApi } from '../../lib/api';
+import { fetchApi, ApiError } from '../../lib/api';
 import { Sidebar, SidebarBody, SidebarLink } from '../../components/ui/sidebar';
 import { motion } from 'framer-motion';
 import { useToast } from '../../context/ToastContext';
@@ -47,13 +47,53 @@ export default function AdminPage() {
   const [articles, setArticles] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
 
+  const handleAuthFailure = useCallback(() => {
+    localStorage.removeItem('mantikole_token');
+    setToken(null);
+    setLetterRequests([]);
+    setStats(null);
+    toast.error('Sesi admin telah berakhir. Silakan masuk kembali.');
+  }, [toast]);
+
+  const loadAdminData = useCallback(async () => {
+    try {
+      const [meRes, reqsRes, statsRes, articlesRes] = await Promise.all([
+        fetchApi<{ success: boolean }>('/auth/me'),
+        fetchApi<{ success: boolean; data: any[] }>('/letters/requests'),
+        fetchApi<{ success: boolean; data: any }>('/admin/dashboard-stats'),
+        fetchApi<{ success: boolean; data: any[] }>('/articles?limit=100'),
+      ]);
+
+      if (!meRes.success) {
+        handleAuthFailure();
+        return;
+      }
+
+      if (reqsRes.success) setLetterRequests(reqsRes.data);
+      if (statsRes.success) setStats(statsRes.data);
+      if (articlesRes.success) setArticles(articlesRes.data);
+    } catch (err: any) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        handleAuthFailure();
+        return;
+      }
+      console.error('Error loading admin data:', err);
+      toast.error(err?.message || 'Gagal memuat data dashboard admin.');
+    }
+  }, [handleAuthFailure, toast]);
+
+  const hasInitializedRef = useRef(false);
+
   useEffect(() => {
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
     const saved = localStorage.getItem('mantikole_token');
     if (saved) {
       setToken(saved);
       loadAdminData();
     }
-  }, []);
+  }, [loadAdminData]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,23 +123,7 @@ export default function AdminPage() {
     setToken(null);
   };
 
-  const loadAdminData = async () => {
-    try {
-      const [reqsRes, statsRes, articlesRes] = await Promise.all([
-        fetchApi<{ success: boolean; data: any[] }>('/letters/requests'),
-        fetchApi<{ success: boolean; data: any }>('/admin/dashboard-stats'),
-        fetchApi<{ success: boolean; data: any[] }>('/articles'),
-      ]);
-
-      if (reqsRes.success) setLetterRequests(reqsRes.data);
-      if (statsRes.success) setStats(statsRes.data);
-      if (articlesRes.success) setArticles(articlesRes.data);
-    } catch (err) {
-      console.error('Error loading admin data:', err);
-    }
-  };
-
-  const handleUpdateLetterStatus = async (id: string, newStatus: string, notes: string) => {
+  const handleUpdateLetterStatus = async (id: string, newStatus: string, notes: string): Promise<boolean> => {
     try {
       const res = await fetchApi<{ success: boolean; message: string }>(`/letters/requests/${id}/status`, {
         method: 'PATCH',
@@ -108,10 +132,39 @@ export default function AdminPage() {
 
       if (res.success) {
         toast.success(`Status permohonan surat berhasil diperbarui menjadi ${newStatus}.`);
-        loadAdminData();
+        await loadAdminData();
+        return true;
       }
+      return false;
     } catch (err: any) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        handleAuthFailure();
+        return false;
+      }
       toast.error(err.message || 'Gagal mengubah status surat.');
+      return false;
+    }
+  };
+
+  const handleDeleteLetterRequest = async (id: string): Promise<boolean> => {
+    try {
+      const res = await fetchApi<{ success: boolean; message: string }>(`/letters/requests/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (res.success) {
+        toast.success('Data permohonan surat berhasil dihapus.');
+        await loadAdminData();
+        return true;
+      }
+      return false;
+    } catch (err: any) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        handleAuthFailure();
+        return false;
+      }
+      toast.error(err.message || 'Gagal menghapus permohonan surat.');
+      return false;
     }
   };
 
@@ -131,7 +184,7 @@ export default function AdminPage() {
 
   const filteredRequests = letterRequests.filter((r) => {
     if (!statusFilter) return true;
-    return r.status.toUpperCase() === statusFilter.toUpperCase();
+    return r.status?.toUpperCase() === statusFilter.toUpperCase();
   });
 
   const sidebarLinks = [
@@ -187,7 +240,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden bg-neutral-50 text-neutral-900 font-sans">
+    <div className="flex flex-col md:flex-row h-screen w-full overflow-hidden bg-neutral-50 text-neutral-900 font-sans print:block print:h-auto print:overflow-visible print:bg-white">
       <Sidebar open={sidebarOpen} setOpen={setSidebarOpen}>
         <SidebarBody className="justify-between gap-8">
           <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto space-y-6">
@@ -260,8 +313,8 @@ export default function AdminPage() {
         </SidebarBody>
       </Sidebar>
 
-      <main className="flex-1 h-screen overflow-y-auto p-6 sm:p-10 space-y-8 bg-neutral-50">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-200 pb-6 gap-4">
+      <main className="flex-1 h-screen overflow-y-auto p-6 sm:p-10 space-y-8 bg-neutral-50 print:h-auto print:overflow-visible print:p-0 print:bg-white">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-200 pb-6 gap-4 print:hidden">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-neutral-500">
               SISTEM KONTEN & VERIFIKASI DESA
@@ -301,6 +354,7 @@ export default function AdminPage() {
             setStatusFilter={setStatusFilter}
             filteredRequests={filteredRequests}
             handleUpdateLetterStatus={handleUpdateLetterStatus}
+            handleDeleteLetterRequest={handleDeleteLetterRequest}
           />
         )}
 

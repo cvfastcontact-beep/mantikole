@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic Article Pages
   let articleRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await fetchApi<{ success: boolean; data: any[] }>('/articles', {
+    const res = await fetchApi<{ success: boolean; data: any[] }>('/articles?limit=100', {
       next: { revalidate: 3600 },
     }).catch(() => null);
 

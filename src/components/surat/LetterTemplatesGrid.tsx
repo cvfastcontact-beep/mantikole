@@ -8,6 +8,7 @@ interface TemplateItem {
   title: string;
   description: string;
   file_url?: string;
+  requirements?: string[];
 }
 
 interface LetterTemplatesGridProps {
@@ -30,9 +31,16 @@ export default function LetterTemplatesGrid({ templates }: LetterTemplatesGridPr
 
         <div className="space-y-2.5 pt-1">
           {templates.map((tpl) => (
-            <div key={tpl.id} className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-1">
+            <div key={tpl.id} className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-1.5">
               <span className="font-bold text-xs text-slate-950 block">{tpl.title}</span>
               <p className="text-[11px] text-slate-500 leading-tight font-normal">{tpl.description}</p>
+              {Array.isArray(tpl.requirements) && tpl.requirements.length > 0 && (
+                <ul className="text-[10px] text-slate-600 space-y-0.5 pt-1 border-t border-slate-200/60">
+                  {tpl.requirements.map((req, idx) => (
+                    <li key={idx}>• {req}</li>
+                  ))}
+                </ul>
+              )}
               <a
                 href={tpl.file_url || '#'}
                 download

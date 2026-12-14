@@ -46,7 +46,18 @@ function LettersContent() {
     if (initialResiParam) {
       setActiveTab('track');
       executeTrack(initialResiParam);
+    } else if (typeof window !== 'undefined' && window.location.hash === '#lacak') {
+      setActiveTab('track');
     }
+
+    const handleHashChange = () => {
+      if (window.location.hash === '#lacak') {
+        setActiveTab('track');
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, [initialResiParam]);
 
   const handleNikChange = (val: string) => {

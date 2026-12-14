@@ -122,7 +122,7 @@ export default function Footer() {
               Asisten AI & Admin
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Pertanyaan rute wisata, tiket air panas, atau berkas surat dijawab 24/7 oleh **Mantikole AI Assistant**.
+              Pertanyaan rute wisata, tiket air panas, atau berkas surat dijawab 24/7 oleh <strong>Mantikole AI Assistant</strong>.
             </p>
             <div className="pt-1">
               <Link

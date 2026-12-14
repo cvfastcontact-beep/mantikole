@@ -29,7 +29,7 @@ export default function AdminArticlesManager() {
   const loadArticles = async () => {
     try {
       setLoading(true);
-      const res = await fetchApi<{ success: boolean; data: any[] }>('/articles');
+      const res = await fetchApi<{ success: boolean; data: any[] }>('/articles?limit=100');
       if (res.success && res.data) {
         setArticles(res.data);
       }
@@ -392,7 +392,6 @@ export default function AdminArticlesManager() {
                           <option value="Pembangunan">Pembangunan Desa</option>
                           <option value="Pengumuman">Pengumuman Resmi</option>
                           <option value="Edukasi">Edukasi & Pertanian</option>
-                          <option value="Wisata">Pariwisata</option>
                         </select>
                       </div>
 

@@ -102,7 +102,7 @@ export default function ArticleDetailModal({
           </span>
           <span className="flex items-center space-x-1.5">
             <Eye size={14} className="text-slate-950" />
-            <span>{activeArticle.views_count || 142} Pembaca</span>
+            <span>{activeArticle.views_count ?? 0} Pembaca</span>
           </span>
         </motion.div>
       </header>

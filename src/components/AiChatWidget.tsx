@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { fetchApi } from '../lib/api';
+import { fetchApi, ApiError } from '../lib/api';
 import AiChatHeader from './ai/AiChatHeader';
 import AiHeroView from './ai/AiHeroView';
 import AiMessageList, { Message } from './ai/AiMessageList';
@@ -77,11 +77,13 @@ export default function AiChatWidget() {
         method: 'POST',
         body: JSON.stringify({
           message: query,
-          history: messages.map((m) => ({ role: m.sender, content: m.text })),
+          history: messages
+            .filter((m) => m.id !== 'welcome-1')
+            .map((m) => ({ role: m.sender, content: m.text })),
         }),
       });
 
-      if (response.success) {
+      if (response.success && response.reply) {
         const aiMsg: Message = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
@@ -92,10 +94,14 @@ export default function AiChatWidget() {
         setMessages((prev) => [...prev, aiMsg]);
       }
     } catch (err: any) {
+      const errorText =
+        err instanceof ApiError && (err.status === 429 || err.status === 400)
+          ? err.message
+          : 'Mohon maaf, sistem AI sedang dalam pemeliharaan singkat. Silakan hubungi Kantor Desa Mantikole.';
       const errorMsg: Message = {
         id: `err-${Date.now()}`,
         sender: 'ai',
-        text: 'Mohon maaf, sistem AI sedang dalam pemeliharaan singkat. Silakan hubungi Kantor Desa Mantikole.',
+        text: errorText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorMsg]);

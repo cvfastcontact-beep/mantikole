@@ -83,9 +83,19 @@ export default function LetterRequestForm({
               onChange={(e) => setSelectedTypeCode(e.target.value)}
               className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs px-4 py-3 rounded-xl focus:outline-none focus:bg-white focus:border-slate-950 font-bold transition-all"
             >
-              <option value="SKU">Surat Keterangan Usaha (SKU)</option>
-              <option value="SKD">Surat Keterangan Domisili (SKD)</option>
-              <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM)</option>
+              {templates.length > 0 ? (
+                templates.map((tpl) => (
+                  <option key={tpl.code} value={tpl.code}>
+                    {tpl.title}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="SKU">Surat Keterangan Usaha (SKU)</option>
+                  <option value="SKD">Surat Keterangan Domisili (SKD)</option>
+                  <option value="SKTM">Surat Keterangan Tidak Mampu (SKTM)</option>
+                </>
+              )}
             </select>
           </div>
 

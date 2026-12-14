@@ -35,7 +35,7 @@ export default function HighlightDetailModal({
           />
 
           <motion.button
-            key={`button-${active.title}-${id}`}
+            key={`button-${active.id || active.title}-${id}`}
             layout
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -47,11 +47,11 @@ export default function HighlightDetailModal({
           </motion.button>
 
           <motion.div
-            layoutId={`card-${active.title}-${id}`}
+            layoutId={`card-${active.id || active.title}-${id}`}
             ref={refObj}
             className="relative z-[10000] w-full max-w-[560px] h-full md:h-fit md:max-h-[90%] flex flex-col bg-white border border-slate-200/90 sm:rounded-3xl overflow-hidden shadow-2xl"
           >
-            <motion.div layoutId={`image-${active.title}-${id}`}>
+            <motion.div layoutId={`image-${active.id || active.title}-${id}`}>
               <img
                 src={active.src}
                 alt={active.title}
@@ -63,13 +63,13 @@ export default function HighlightDetailModal({
               <div className="flex justify-between items-start p-6 border-b border-slate-100">
                 <div className="space-y-1">
                   <motion.h3
-                    layoutId={`title-${active.title}-${id}`}
+                    layoutId={`title-${active.id || active.title}-${id}`}
                     className="font-black text-slate-950 text-xl leading-tight"
                   >
                     {active.title}
                   </motion.h3>
                   <motion.p
-                    layoutId={`description-${active.description}-${id}`}
+                    layoutId={`description-${active.id || active.title}-${id}`}
                     className="text-slate-600 text-xs"
                   >
                     {active.description}

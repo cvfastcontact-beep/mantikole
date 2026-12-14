@@ -96,8 +96,10 @@ export default function AiMessageList({
         {suggestedPrompts.map((prompt, idx) => (
           <button
             key={idx}
+            type="button"
+            disabled={loading}
             onClick={() => handleSendMessage(prompt)}
-            className="whitespace-nowrap text-[11px] font-medium bg-[#18181b] hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white px-3 py-1 rounded-full transition-colors shrink-0 cursor-pointer"
+            className="whitespace-nowrap text-[11px] font-medium bg-[#18181b] hover:bg-white text-zinc-300 hover:text-black border border-white/10 hover:border-white px-3 py-1 rounded-full transition-colors shrink-0 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
           >
             {prompt}
           </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 
@@ -42,19 +42,24 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     [removeToast]
   );
 
-  const toast = {
-    success: (message: string) => addToast('success', message),
-    error: (message: string) => addToast('error', message),
-    info: (message: string) => addToast('info', message),
-    warning: (message: string) => addToast('warning', message),
-  };
+  const toast = useMemo(
+    () => ({
+      success: (message: string) => addToast('success', message),
+      error: (message: string) => addToast('error', message),
+      info: (message: string) => addToast('info', message),
+      warning: (message: string) => addToast('warning', message),
+    }),
+    [addToast]
+  );
+
+  const contextValue = useMemo(() => ({ toast }), [toast]);
 
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
 
       {/* Floating Snackbar Container */}
-      <aside aria-label="Notifications" className="fixed bottom-6 right-6 z-999 flex flex-col space-y-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <aside aria-label="Notifications" className="fixed bottom-6 right-6 z-[999] flex flex-col space-y-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         <AnimatePresence mode="popLayout">
           {toasts.map((item) => (
             <motion.div

@@ -120,8 +120,14 @@ export function formatAiMessage(content: string): React.ReactNode {
       return;
     }
 
+    // Horizontal Rule
+    if (/^---+$/.test(trimmed)) {
+      blocks.push(<hr key={`hr-${idx}`} className="border-white/10 my-2" />);
+      return;
+    }
+
     // Heading
-    const headingMatch = trimmed.match(/^#{1,3}\s+(.*)$/);
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.*)$/);
     if (headingMatch) {
       blocks.push(
         <h4

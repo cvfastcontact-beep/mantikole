@@ -11,6 +11,7 @@ import WisataCatalogGrid from '../../components/wisata-komoditas/WisataCatalogGr
 
 export default function HighlightsExpandablePage() {
   const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<'all' | 'wisata' | 'komoditas'>('all');
   const [active, setActive] = useState<any | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -26,10 +27,13 @@ export default function HighlightsExpandablePage() {
     async function loadHighlights() {
       try {
         const res = await fetchApi<{ success: boolean; data: any[] }>('/highlights');
-        if (res.success && res.data.length > 0) {
+        if (res.success && Array.isArray(res.data)) {
           const mapped = res.data.map((item) => ({
             ...item,
-            src: item.gallery_urls?.[0],
+            description: item.short_description || item.description || '',
+            src:
+              item.gallery_urls?.[0] ||
+              'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80',
             ctaText: item.type === 'wisata' ? 'Rute Google Maps' : 'Informasi Komoditas',
             ctaLink: `https://www.google.com/maps/search/?api=1&query=${item.latitude || -1.0745},${item.longitude || 119.8322}`,
           }));
@@ -37,6 +41,8 @@ export default function HighlightsExpandablePage() {
         }
       } catch (err) {
         console.error('Fetch highlights error:', err);
+      } finally {
+        setLoading(false);
       }
     }
     loadHighlights();
@@ -56,7 +62,10 @@ export default function HighlightsExpandablePage() {
     }
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = 'auto';
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [active]);
 
   useOutsideClick(ref, () => setActive(null));
@@ -80,7 +89,7 @@ export default function HighlightsExpandablePage() {
           POTENSI LOKAL DOLO BARAT
         </span>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 tracking-tight uppercase">
-          Wisata Alami & Komoditas Desa
+          Wisata Alami &amp; Komoditas Desa
         </h1>
         <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed font-normal">
           Klik pada setiap kartu untuk membuka tampilan detail interaktif mengenai Pemandian Air Panas Alami Mantikole, Air Terjun, serta komoditas perkebunan Kakao dan Cengkeh unggulan.
@@ -89,6 +98,7 @@ export default function HighlightsExpandablePage() {
 
       <WisataCatalogGrid
         items={items}
+        loading={loading}
         filterType={filterType}
         setFilterType={setFilterType}
         setActive={setActive}
